@@ -1,0 +1,65 @@
+@source "../node_modules/@cloudflare/kumo/dist/**/*.{js,jsx,ts,tsx}";
+@import "@cloudflare/kumo/styles/tailwind";
+@import "tailwindcss";
+
+:root {
+  --text: #5f5d58;
+  --text-h: #171612;
+  --bg: #fbfaf7;
+  --surface: #ffffff;
+  --border: #e7e2d8;
+  --accent: #f48120;
+  --button-hover: #35322a;
+
+  --color-kumo-canvas: var(--bg);
+  --color-kumo-elevated: var(--surface);
+  --color-kumo-recessed: color-mix(in srgb, var(--bg) 82%, var(--surface));
+  --color-kumo-base: var(--surface);
+  --color-kumo-tint: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  --color-kumo-brand: var(--accent);
+  --color-kumo-brand-hover: var(--button-hover);
+  --color-kumo-line: var(--border);
+  --color-kumo-hairline: var(--border);
+  --color-kumo-focus: var(--accent);
+  --text-color-kumo-default: var(--text-h);
+  --text-color-kumo-subtle: var(--text);
+  --text-color-kumo-strong: var(--text-h);
+  --text-color-kumo-brand: var(--accent);
+
+  --sans: "Geist Sans", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+  --mono: "Geist Mono", "SF Mono", "JetBrains Mono", Consolas, monospace;
+
+  color-scheme: light dark;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #a7a39a;
+    --text-h: #f4efe6;
+    --bg: #11100d;
+    --surface: #171511;
+    --border: #312d26;
+    --button-hover: #ddd4c4;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--sans);
+  letter-spacing: -0.01em;
+  background:
+    radial-gradient(
+      circle at 80% 8%,
+      color-mix(in srgb, var(--accent) 14%, transparent),
+      transparent 28rem
+    ),
+    var(--bg);
+}
