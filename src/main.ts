@@ -1,10 +1,11 @@
 import { faGithub, faLinkedinIn } from "@fortawesome/free-brands-svg-icons";
+import "@fontsource-variable/hanken-grotesk";
+import "@fontsource/cormorant-garamond/400-italic.css";
+import "@fontsource/cormorant-garamond/400.css";
 
 import type { IconDefinition } from "@fortawesome/free-brands-svg-icons";
 
 import "./style.css";
-
-type Page = "about" | "projects" | "achievements";
 
 type HttpsUrl = `https://${string}`;
 
@@ -27,12 +28,21 @@ type SocialLink = {
   icon: IconDefinition;
 };
 
+type ListItem = {
+  label: string;
+  title: string;
+  body: string;
+  href?: HttpsUrl;
+};
+
 type Route = {
-  page: Page;
+  page: "about" | "projects" | "achievements";
   href: string;
   label: string;
   render: () => string;
 };
+
+const EMAIL = "ficek.kacper@wp.pl";
 
 const projects: Project[] = [
   {
@@ -86,117 +96,167 @@ const socialLinks: SocialLink[] = [
   },
 ];
 
+const HTML_ESCAPES: Record<string, string> = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  "'": "&#39;",
+  '"': "&quot;",
+};
+
 function escapeHtml(value: string): string {
-  return value.replace(/[&<>'"]/g, (character) => {
-    if (character === "&") {
-      return "&amp;";
-    }
+  return value.replace(/[&<>'"]/g, (character) => HTML_ESCAPES[character]);
+}
 
-    if (character === "<") {
-      return "&lt;";
-    }
+function renderPageHeader(title: string, lead: string): string {
+  return `
+    <h1 class="mt-3 font-serif font-normal text-[2.4rem] leading-[1.05] tracking-[-0.04em] text-foreground sm:text-[2.6rem]">
+      ${escapeHtml(title)}
+    </h1>
+    <p class="mt-5 leading-[1.55] text-[1rem] text-muted">${escapeHtml(lead)}</p>
+  `;
+}
 
-    if (character === ">") {
-      return "&gt;";
-    }
+function renderListItem(item: ListItem): string {
+  const { href, label, title, body } = item;
 
-    if (character === "'") {
-      return "&#39;";
-    }
+  const content = `
+    <span class="text-sm text-muted">${escapeHtml(label)}</span>
+    <div class="min-w-0">
+      <h2 class="text-[1.35rem] font-medium leading-snug tracking-[-0.02em] text-foreground transition-colors group-hover:text-accent">
+        ${escapeHtml(title)}
+      </h2>
+      <p class="mt-2 text-sm leading-relaxed text-muted">
+        ${escapeHtml(body)}
+      </p>
+    </div>
+  `;
 
-    return "&quot;";
-  });
+  if (href === undefined) {
+    return `
+      <article class="border-b border-border last:border-b-0">
+        <div class="grid gap-1 py-6 md:grid-cols-[6.5rem_1fr] md:gap-8">
+          ${content}
+        </div>
+      </article>
+    `;
+  }
+
+  return `
+    <article class="border-b border-border last:border-b-0">
+      <a
+        class="group grid gap-1 py-6 md:grid-cols-[9rem_1fr_auto] md:items-baseline md:gap-8"
+        href="${escapeHtml(href)}"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        ${content}
+        <span class="hidden self-center text-accent transition-transform duration-200 group-hover:translate-x-1 md:block">
+          <svg class="h-4 w-4" viewBox="0 0 16 16" aria-hidden="true">
+            <use href="/arrow.svg#arrow" />
+          </svg>
+        </span>
+      </a>
+    </article>
+  `;
 }
 
 function renderAbout(): string {
   return `
-    <section class="space-y-5">
-      <p class="mt-0 text-lg leading-snug text-neutral-950">Hello! I'm Kacper.</p>
-      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. I build small, practical things for the web and prefer interfaces that are easy to read.</p>
-      <p>Nullam id dolor id nibh ultricies vehicula ut id elit. You can find selected work in <a class="text-link" href="/projects" data-route>projects</a> and a few notes in <a class="text-link" href="/achievements" data-route>achievements</a>.</p>
+    <section>
+      <h1 class="font-serif text-[2.5rem] font-normal leading-[1.02] tracking-[-0.04em] text-foreground sm:text-[2.8rem]">
+        Hello! I'm <span class="italic text-accent">Kacper.</span>
+      </h1>
+      <p class="mt-7 leading-[1.55] text-[1rem] text-muted">
+        Lorem ipsum dolor sit amet, consectetur adipiscing elit. I build small,
+        practical things for the web and prefer interfaces that are easy to
+        read.
+      </p>
+      <p class="mt-4 leading-[1.55] text-[1rem] text-muted">
+        Nullam id dolor id nibh ultricies vehicula ut id elit. You can find
+        selected work in <a class="link" href="/projects" data-route>projects</a>
+        and a few notes in
+        <a class="link" href="/achievements" data-route>achievements</a>.
+      </p>
 
-      <h2 id="contact" class="pt-5 text-2xl font-semibold leading-tight tracking-[-0.02em] text-neutral-950">Contact</h2>
-      <p>Never hesitate to send an email to <a class="text-link" href="mailto:ficek.kacper@wp.pl">ficek.kacper@wp.pl</a>. Lorem ipsum dolor sit amet.</p>
+      <h2 id="contact" class="pt-7 font-serif text-2xl font-normal tracking-[-0.02em] text-foreground">
+        Contact
+      </h2>
+      <p class="mt-4 leading-[1.55] text-[1rem] text-muted">
+        Never hesitate to send an email to
+        <a class="link" href="mailto:${EMAIL}">${EMAIL}</a>. Lorem ipsum dolor
+        sit amet.
+      </p>
 
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a class="btn btn-primary" href="mailto:${EMAIL}">Email me</a>
+        <a class="btn btn-ghost" href="/projects" data-route>View projects</a>
+      </div>
     </section>
   `;
 }
 
 function renderProjects(): string {
-  const items = projects.map(renderProject).join("");
+  const rows = projects
+    .map(({ meta, title, body, href }) =>
+      renderListItem({ label: meta, title, body, href }),
+    )
+    .join("");
 
   return `
     <section>
-      <h1 class="mt-0 text-3xl font-medium leading-tight tracking-[-0.035em] text-neutral-950">Projects</h1>
-      <p class="mt-5">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Selected work appears below as a plain list.</p>
-      <div class="mt-9 grid gap-9">${items}</div>
+      ${renderPageHeader(
+        "Projects",
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Selected work appears below as a plain list.",
+      )}
+      <div class="mt-8">${rows}</div>
     </section>
-  `;
-}
-
-function renderProject(project: Project): string {
-  return `
-    <article class="space-y-2">
-      <h2 class="text-xl font-semibold leading-tight tracking-[-0.01em] text-neutral-950">
-        <a href="${escapeHtml(project.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(project.title)}</a>
-      </h2>
-      <p class="text-sm text-stone-500">${escapeHtml(project.meta)}</p>
-      <p>${escapeHtml(project.body)}</p>
-    </article>
   `;
 }
 
 function renderAchievements(): string {
-  const items = achievements.map(renderAchievement).join("");
+  const rows = achievements
+    .map(({ period, title, body }) =>
+      renderListItem({ label: period, title, body }),
+    )
+    .join("");
 
   return `
     <section>
-      <h1 class="mt-0 text-3xl font-medium leading-tight tracking-[-0.035em] text-neutral-950">Achievements</h1>
-      <p class="mt-5">Lorem ipsum dolor sit amet, consectetur adipiscing elit. A short placeholder list of milestones.</p>
-      <div class="mt-9 grid gap-9">${items}</div>
+      ${renderPageHeader(
+        "Achievements",
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. A short placeholder list of milestones.",
+      )}
+      <div class="mt-8">${rows}</div>
     </section>
-  `;
-}
-
-function renderAchievement(achievement: Achievement): string {
-  return `
-    <article class="space-y-2">
-      <h2 class="text-xl font-semibold leading-tight tracking-[-0.01em] text-neutral-950">${escapeHtml(achievement.title)}</h2>
-      <p class="text-sm text-stone-500">${escapeHtml(achievement.period)}</p>
-      <p>${escapeHtml(achievement.body)}</p>
-    </article>
-  `;
-}
-
-function renderIconPaths(pathData: IconDefinition["icon"][4]): string {
-  if (typeof pathData === "string") {
-    return `<path fill="currentColor" d="${escapeHtml(pathData)}"></path>`;
-  }
-
-  return pathData
-    .map((path) => `<path fill="currentColor" d="${escapeHtml(path)}"></path>`)
-    .join("");
-}
-
-function renderSocialIcon(icon: IconDefinition): string {
-  const [width, height, , , pathData] = icon.icon;
-
-  return `
-    <svg class="size-4" viewBox="0 0 ${width} ${height}" role="img" aria-hidden="true" focusable="false">
-      ${renderIconPaths(pathData)}
-    </svg>
   `;
 }
 
 function renderSocialLinks(): string {
   return socialLinks
-    .map(
-      (link) => `
-        <a class="social-link inline-flex size-8 items-center justify-center text-stone-500" href="${escapeHtml(link.href)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(link.label)}">
-          ${renderSocialIcon(link.icon)}
+    .map((link) => {
+      const [width, height, , , pathData] = link.icon.icon;
+      const paths = typeof pathData === "string" ? [pathData] : pathData;
+      const pathMarkup = paths
+        .map(
+          (path) => `<path fill="currentColor" d="${escapeHtml(path)}"></path>`,
+        )
+        .join("");
+
+      return `
+        <a
+          class="inline-flex size-9 items-center justify-center rounded-md text-muted transition-colors hover:bg-foreground/5 hover:text-foreground"
+          href="${escapeHtml(link.href)}"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="${escapeHtml(link.label)}"
+        >
+          <svg class="size-4" viewBox="0 0 ${width} ${height}" role="img" aria-hidden="true" focusable="false">
+            ${pathMarkup}
+          </svg>
         </a>
-      `,
-    )
+      `;
+    })
     .join("");
 }
 
@@ -243,45 +303,68 @@ function renderNav(currentRoute: Route): string {
   return routes
     .map((route) => {
       const isActive = route.page === currentRoute.page;
-      const className = isActive
-        ? "font-semibold text-neutral-950"
-        : "text-neutral-700";
       const ariaCurrent = isActive ? ' aria-current="page"' : "";
 
-      return `<a class="${className}" href="${escapeHtml(route.href)}" data-route${ariaCurrent}>${escapeHtml(route.label)}</a>`;
+      return `<a class="nav-link${isActive ? " is-active" : ""}" href="${escapeHtml(route.href)}" data-route${ariaCurrent}>${escapeHtml(route.label)}</a>`;
     })
     .join("");
 }
 
+function renderAside(currentRoute: Route): string {
+  return `
+    <aside class="shrink-0 sm:w-[30%] sm:pr-10 lg:pr-12">
+      <header>
+        <a class="font-serif text-[2.1rem] font-normal leading-none tracking-[-0.045em] text-foreground" href="/" data-route>
+          Kacper Ficek
+        </a>
+      </header>
+
+      <nav class="mt-7 flex flex-wrap gap-x-5 gap-y-2 sm:flex-col sm:gap-y-1" aria-label="Main navigation">
+        ${renderNav(currentRoute)}
+      </nav>
+
+      <div class="pt-6">
+        <a class="btn btn-primary w-full" href="mailto:${EMAIL}">Email me</a>
+      </div>
+    </aside>
+  `;
+}
+
+function renderFooter(): string {
+  return `
+    <footer class="mt-16 pt-10 text-center">
+      <div class="mb-5 flex items-center justify-center gap-1">
+        ${renderSocialLinks()}
+      </div>
+      <p class="text-sm text-muted">© 2026 Kacper Ficek. All rights reserved.</p>
+    </footer>
+  `;
+}
+
 function renderApp(currentRoute: Route): string {
   return `
-    <div class="mx-auto flex min-h-svh w-full max-w-[820px] flex-col px-4 pt-8 text-[16px] leading-[1.55] text-stone-700 sm:pt-20">
-      <div class="flex flex-col gap-8 sm:flex-row sm:gap-0">
-        <aside class="shrink-0 sm:w-[30%] sm:pr-6">
-          <header class="text-[2.1rem] font-medium leading-none tracking-[-0.045em] text-neutral-950">
-            <a href="/" data-route>Kacper Ficek</a>
-          </header>
-          <nav class="mt-4 flex flex-wrap gap-x-4 gap-y-2 sm:flex-col" aria-label="Main navigation">
-            ${renderNav(currentRoute)}
-          </nav>
-        </aside>
-        <main class="min-w-0 sm:w-[70%]" id="main-content">${currentRoute.render()}</main>
-      </div>
-      <footer class="mt-auto py-6 pt-12 text-center text-sm text-stone-500">
-        <div class="flex flex-col items-center gap-4">
-          <nav class="flex items-center justify-center gap-2" aria-label="Social links">
-            ${renderSocialLinks()}
-          </nav>
-          <p>© 2026 Kacper Ficek. All rights reserved.</p>
+    <div class="relative min-h-svh bg-background text-foreground">
+      <div class="background-grid" aria-hidden="true"></div>
+      <div class="relative z-10 mx-auto flex min-h-svh w-full max-w-[860px] flex-col px-6 pt-16 pb-24 sm:px-8">
+        <div class="flex flex-col gap-12 sm:flex-row sm:gap-0">
+          ${renderAside(currentRoute)}
+          <main class="min-w-0 sm:w-[70%]" id="main-content">${currentRoute.render()}</main>
         </div>
-      </footer>
+        ${renderFooter()}
+      </div>
     </div>
   `;
 }
 
 function startApp(root: HTMLElement): void {
   const render = (): void => {
-    root.innerHTML = renderApp(routeFromPath(window.location.pathname));
+    const route = routeFromPath(window.location.pathname);
+
+    document.title =
+      route.page === "about"
+        ? "Kacper Ficek — Portfolio"
+        : `${route.label} — Kacper Ficek`;
+    root.innerHTML = renderApp(route);
   };
 
   root.addEventListener("click", (event) => {
@@ -304,11 +387,7 @@ function startApp(root: HTMLElement): void {
 
     const link = target.closest<HTMLAnchorElement>("a[data-route]");
 
-    if (
-      link === null ||
-      link.target !== "" ||
-      link.origin !== window.location.origin
-    ) {
+    if (link === null || link.origin !== window.location.origin) {
       return;
     }
 
@@ -328,7 +407,10 @@ function startApp(root: HTMLElement): void {
     window.scrollTo({ top: 0 });
   });
 
-  window.addEventListener("popstate", render);
+  window.addEventListener("popstate", () => {
+    render();
+    window.scrollTo({ top: 0 });
+  });
   render();
 }
 

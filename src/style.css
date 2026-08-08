@@ -1,17 +1,97 @@
 @import "tailwindcss";
 
+/* ------------------------------- fonts ------------------------------------*/
+
+@font-face {
+  font-family: "PolySans";
+  src: url("/fonts/polysans-regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "PolySans";
+  src: url("/fonts/polysans-regular-italic.otf") format("opentype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "PolySans";
+  src: url("/fonts/polysans-semibold.otf") format("opentype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "PolySans";
+  src: url("/fonts/polysans-bold.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "PolySans";
+  src: url("/fonts/polysans-thin.otf") format("opentype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "PolySans";
+  src: url("/fonts/polysans-thin-italic.otf") format("opentype");
+  font-weight: 300;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* ---------------------------------------------------------------------------
+   Design system, modelled on ampcode.com:
+   - Cream shell + near-black ink, teal secondary text, blue accent (light)
+   - Dark teal shell + off-white ink, sand secondary text, orange accent (dark)
+   - Sans: PolySans (trial — limited glyph set; Hanken Grotesk as fallback)
+     ·  Display serif: Cormorant Garamond (free stand-in for Sagittaire Display)
+--------------------------------------------------------------------------- */
+
 @theme {
-  --font-sans: Aptos, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-sans:
+    "PolySans", "Hanken Grotesk Variable", "Hanken Grotesk", ui-sans-serif,
+    system-ui, sans-serif;
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+
+  /* Light theme (ampcode marketing palette) */
+  --color-background: #dfdfc1;
+  --color-foreground: #0b0d0b;
+  --color-muted: #29564e;
+  --color-border: #b1b1a5;
+  --color-accent: #1588b2;
+  --color-accent-foreground: #dfdfc1;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-background: #091c1e;
+    --color-foreground: #f6fff2;
+    --color-muted: #978e81;
+    --color-border: #7d665b;
+    --color-accent: #f6833b;
+    --color-accent-foreground: #0d1b1d;
+  }
 }
 
 :root {
-  color: #151515;
-  background: #fffefa;
-  font-family: var(--font-sans);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+  }
 }
 
 html,
@@ -22,55 +102,150 @@ body,
 
 body {
   margin: 0;
-  background: #fffefa;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 a {
   color: inherit;
   text-decoration: none;
-  border-radius: 0.22em;
+  border-radius: 0.3em;
 }
 
-.text-link {
-  position: relative;
-  display: inline-block;
-  margin-inline: -0.06em;
-  padding-inline: 0.06em;
-  color: #151515;
+::selection {
+  background: var(--color-accent);
+  color: var(--color-accent-foreground);
 }
 
-a:hover,
-a:active {
-  background: #f8f6f1;
-}
-
-a:focus-visible {
-  outline: 2px solid #d4af37;
+:focus-visible {
+  outline: 2px solid var(--color-accent);
   outline-offset: 3px;
 }
 
-.social-link {
+/* ---------------- background gradient (no grid lines) -------------------- */
+
+.background-grid {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    transparent 40%,
+    color-mix(in oklab, var(--color-foreground) 3%, transparent) 100%
+  );
+}
+
+/* ------------------------------ buttons ----------------------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  padding: 0.62rem 1.1rem;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease,
+    transform 80ms ease;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: transparent;
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.btn-primary:hover {
+  background: color-mix(in oklab, var(--color-accent) 8%, transparent);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--color-border);
+  color: var(--color-foreground);
+}
+
+.btn-ghost:hover {
+  background: color-mix(in oklab, var(--color-foreground) 6%, transparent);
+}
+
+/* ------------------------------ nav pill links ---------------------------- */
+
+.nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 0.5rem;
+  padding: 0.42rem 0.72rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-muted);
   transition:
     background-color 160ms ease,
     color 160ms ease;
 }
 
-.social-link:hover,
-.social-link:active {
-  color: #151515;
+.nav-link:hover {
+  background: color-mix(in oklab, var(--color-foreground) 5%, transparent);
+  color: var(--color-foreground);
 }
 
-.text-link::after {
-  position: absolute;
-  right: -0.08em;
-  bottom: 0.04em;
-  left: -0.08em;
-  height: 2px;
-  background: #d4af37;
+.nav-link.is-active {
+  color: var(--color-accent);
+}
+
+.nav-link.is-active::after {
   content: "";
+  position: absolute;
+  left: 0.72rem;
+  right: 0.72rem;
+  bottom: -2px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--color-accent);
 }
 
-::selection {
-  background: #fff1a8;
-  color: #151515;
+/* ------------------------------ inline links ------------------------------ */
+
+.link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(
+    in oklab,
+    var(--color-muted) 32%,
+    transparent
+  );
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition:
+    color 160ms ease,
+    text-decoration-color 160ms ease;
+}
+
+.link:hover {
+  color: var(--color-foreground);
+  text-decoration-color: var(--color-muted);
 }
