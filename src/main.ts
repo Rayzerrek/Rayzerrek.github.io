@@ -356,6 +356,18 @@ function renderApp(currentRoute: Route): string {
   `;
 }
 
+function updateNavState(currentRoute: Route): void {
+  document.querySelectorAll<HTMLAnchorElement>(".nav-link").forEach((link) => {
+    const isActive = normalizePathname(link.pathname) === currentRoute.href;
+    link.classList.toggle("is-active", isActive);
+    if (isActive) {
+      link.setAttribute("aria-current", "page");
+    } else {
+      link.removeAttribute("aria-current");
+    }
+  });
+}
+
 function startApp(root: HTMLElement): void {
   const render = (): void => {
     const route = routeFromPath(window.location.pathname);
@@ -364,7 +376,15 @@ function startApp(root: HTMLElement): void {
       route.page === "about"
         ? "Kacper Ficek — Portfolio"
         : `${route.label} — Kacper Ficek`;
-    root.innerHTML = renderApp(route);
+
+    const mainContent = document.getElementById("main-content");
+    if (mainContent === null) {
+      root.innerHTML = renderApp(route);
+      return;
+    }
+
+    mainContent.innerHTML = route.render();
+    updateNavState(route);
   };
 
   root.addEventListener("click", (event) => {

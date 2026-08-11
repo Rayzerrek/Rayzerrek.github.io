@@ -4,7 +4,7 @@
 
 @font-face {
   font-family: "PolySans";
-  src: url("/fonts/polysans-regular.otf") format("opentype");
+  src: url("/fonts/polysans-regular.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -12,41 +12,9 @@
 
 @font-face {
   font-family: "PolySans";
-  src: url("/fonts/polysans-regular-italic.otf") format("opentype");
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "PolySans";
-  src: url("/fonts/polysans-semibold.otf") format("opentype");
+  src: url("/fonts/polysans-semibold.woff2") format("woff2");
   font-weight: 600;
   font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "PolySans";
-  src: url("/fonts/polysans-bold.otf") format("opentype");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "PolySans";
-  src: url("/fonts/polysans-thin.otf") format("opentype");
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "PolySans";
-  src: url("/fonts/polysans-thin-italic.otf") format("opentype");
-  font-weight: 300;
-  font-style: italic;
   font-display: swap;
 }
 
