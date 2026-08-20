@@ -505,38 +505,111 @@ function copyEmailToClipboard(): void {
 
 /* ----------------------------- konami easter egg -------------------------- */
 
-const KONAMI_SEQUENCE: string[] = [
+const ARROW_KEYS: readonly string[] = [
   "ArrowUp",
-  "ArrowUp",
-  "ArrowDown",
   "ArrowDown",
   "ArrowLeft",
   "ArrowRight",
-  "ArrowLeft",
-  "ArrowRight",
-  "b",
-  "a",
-];
+] as const;
 
-let konamiIndex = 0;
+const ARROW_SEQUENCE_LENGTH = 8;
 
-function handleKonami(event: KeyboardEvent): void {
-  const expected = KONAMI_SEQUENCE[konamiIndex] ?? "";
-  const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+let arrowSequence: string[] = generateArrowSequence();
+let arrowIndex = 0;
 
-  if (key === expected || key === expected.toLowerCase()) {
-    konamiIndex++;
-    if (konamiIndex === KONAMI_SEQUENCE.length) {
-      konamiIndex = 0;
-      triggerKonami();
+function generateArrowSequence(): string[] {
+  return Array.from({ length: ARROW_SEQUENCE_LENGTH }, () => {
+    return (
+      ARROW_KEYS[Math.floor(Math.random() * ARROW_KEYS.length)] ?? "ArrowUp"
+    );
+  });
+}
+
+function arrowSymbol(key: string): string {
+  switch (key) {
+    case "ArrowUp":
+      return "↑";
+    case "ArrowDown":
+      return "↓";
+    case "ArrowLeft":
+      return "←";
+    case "ArrowRight":
+      return "→";
+    default:
+      return "";
+  }
+}
+
+function handleArrowInput(input: string): void {
+  if (!ARROW_KEYS.includes(input)) {
+    return;
+  }
+
+  const expected = arrowSequence[arrowIndex] ?? "";
+  if (input === expected) {
+    arrowIndex++;
+    if (arrowIndex === arrowSequence.length) {
+      arrowIndex = 0;
+      arrowSequence = generateArrowSequence();
+      triggerConfetti();
     }
     return;
   }
 
-  konamiIndex = key === KONAMI_SEQUENCE[0]?.toLowerCase() ? 1 : 0;
+  arrowIndex = input === arrowSequence[0] ? 1 : 0;
 }
 
-function triggerKonami(): void {
+function handleKonami(event: KeyboardEvent): void {
+  handleArrowInput(event.key);
+}
+
+/* --- swipe support for touch devices --- */
+
+let touchStartX = 0;
+let touchStartY = 0;
+let touchActive = false;
+
+function handleTouchStart(event: TouchEvent): void {
+  if (event.touches.length !== 1) {
+    touchActive = false;
+    return;
+  }
+  touchStartX = event.touches[0]?.clientX ?? 0;
+  touchStartY = event.touches[0]?.clientY ?? 0;
+  touchActive = true;
+}
+
+function handleTouchEnd(event: TouchEvent): void {
+  if (!touchActive) {
+    return;
+  }
+  touchActive = false;
+
+  const touch = event.changedTouches[0];
+  if (touch === undefined) {
+    return;
+  }
+
+  const dx = touch.clientX - touchStartX;
+  const dy = touch.clientY - touchStartY;
+  const absDx = Math.abs(dx);
+  const absDy = Math.abs(dy);
+
+  if (absDx < 30 && absDy < 30) {
+    return;
+  }
+
+  let direction: string;
+  if (absDx > absDy) {
+    direction = dx > 0 ? "ArrowRight" : "ArrowLeft";
+  } else {
+    direction = dy > 0 ? "ArrowDown" : "ArrowUp";
+  }
+
+  handleArrowInput(direction);
+}
+
+function triggerConfetti(): void {
   const overlay = document.createElement("div");
   overlay.className = "konami-overlay";
 
@@ -565,12 +638,13 @@ function triggerKonami(): void {
 function printConsoleGreeting(): void {
   const accent = "#1588b2";
   const muted = "#29564e";
+  const sequenceHint = arrowSequence.map(arrowSymbol).join(" ");
   console.log(
     "%cHey there, curious developer! 👋",
     `font-size: 16px; font-weight: bold; color: ${accent};`,
   );
   console.log(
-    "%cIf you're reading this, you know your way around. Try the Konami code ↑↑↓↓←→←→ B A",
+    `%cPsst... enter this arrow sequence (keyboard or swipe): ${sequenceHint}`,
     `font-size: 13px; color: ${muted};`,
   );
 }
@@ -659,6 +733,8 @@ function startApp(root: HTMLElement): void {
   });
 
   window.addEventListener("keydown", handleKonami);
+  window.addEventListener("touchstart", handleTouchStart, { passive: true });
+  window.addEventListener("touchend", handleTouchEnd, { passive: true });
 
   window.addEventListener("popstate", () => {
     render();
