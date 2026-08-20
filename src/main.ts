@@ -36,11 +36,50 @@ type ListItem = {
 };
 
 type Route = {
-  page: "about" | "projects" | "achievements";
+  page: "about" | "projects" | "achievements" | "not-found";
   href: string;
   label: string;
   render: () => string;
 };
+
+type Theme = "light" | "dark";
+
+function getStoredTheme(): Theme | null {
+  try {
+    const stored = localStorage.getItem("theme");
+    if (stored === "light" || stored === "dark") return stored;
+  } catch {
+    /* localStorage unavailable */
+  }
+  return null;
+}
+
+function getSystemTheme(): Theme {
+  return window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light";
+}
+
+function getCurrentTheme(): Theme {
+  return getStoredTheme() ?? getSystemTheme();
+}
+
+function applyTheme(theme: Theme): void {
+  document.documentElement.setAttribute("data-theme", theme);
+}
+
+function setTheme(theme: Theme): void {
+  applyTheme(theme);
+  try {
+    localStorage.setItem("theme", theme);
+  } catch {
+    /* localStorage unavailable */
+  }
+}
+
+function toggleTheme(): void {
+  setTheme(getCurrentTheme() === "dark" ? "light" : "dark");
+}
 
 const EMAIL = "ficek.kacper@wp.pl";
 
@@ -81,6 +120,15 @@ const achievements: Achievement[] = [
     period: "2024",
     body: "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim.",
   },
+];
+
+const notFoundMessages: string[] = [
+  "This page wandered off. Let's get you back.",
+  "404 — the page that exists in theory, not in practice.",
+  "Nothing here but pixels and potential.",
+  "You've reached the edge of the portfolio. Turn back?",
+  "This URL leads nowhere interesting. Unlike the rest of the site.",
+  "The page you're looking for is in another castle.",
 ];
 
 const socialLinks: SocialLink[] = [
@@ -184,8 +232,9 @@ function renderAbout(): string {
       </h2>
       <p class="mt-4 leading-[1.55] text-[1rem] text-muted">
         Never hesitate to send an email to
-        <a class="link" href="mailto:${EMAIL}">${EMAIL}</a>. Lorem ipsum dolor
-        sit amet.
+        <a class="link" href="mailto:${EMAIL}">${EMAIL}</a>
+        <button class="copy-email" type="button" aria-label="Copy email address" data-copy-email>${COPY_ICON}</button>.
+        Lorem ipsum dolor sit amet.
       </p>
 
       <div class="mt-8 flex flex-wrap gap-3">
@@ -232,6 +281,20 @@ function renderAchievements(): string {
   `;
 }
 
+function renderNotFound(): string {
+  const message =
+    notFoundMessages[Math.floor(Math.random() * notFoundMessages.length)] ??
+    notFoundMessages[0];
+
+  return `
+    <section class="not-found">
+      <div class="not-found__code" aria-hidden="true">404</div>
+      <p class="not-found__message">${escapeHtml(message)}</p>
+      <a class="btn btn-primary" href="/" data-route>Back home</a>
+    </section>
+  `;
+}
+
 function renderSocialLinks(): string {
   return socialLinks
     .map((link) => {
@@ -260,11 +323,47 @@ function renderSocialLinks(): string {
     .join("");
 }
 
+const SUN_ICON = `
+  <svg class="theme-toggle__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+  </svg>
+`;
+
+const MOON_ICON = `
+  <svg class="theme-toggle__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+  </svg>
+`;
+
+const COPY_ICON = `
+  <svg class="copy-email__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+  </svg>
+`;
+
+function renderThemeToggle(): string {
+  return `
+    <button class="theme-toggle" type="button" aria-label="Toggle color theme" data-theme-toggle>
+      <span class="theme-toggle__sun">${SUN_ICON}</span>
+      <span class="theme-toggle__moon">${MOON_ICON}</span>
+    </button>
+  `;
+}
+
 const homeRoute: Route = {
   page: "about",
   href: "/",
   label: "About",
   render: renderAbout,
+};
+
+const notFoundRoute: Route = {
+  page: "not-found",
+  href: "/404",
+  label: "404",
+  render: renderNotFound,
 };
 
 const routes: Route[] = [
@@ -296,7 +395,7 @@ function findRoute(pathname: string): Route | undefined {
 }
 
 function routeFromPath(pathname: string): Route {
-  return findRoute(pathname) ?? homeRoute;
+  return findRoute(pathname) ?? notFoundRoute;
 }
 
 function renderNav(currentRoute: Route): string {
@@ -323,8 +422,9 @@ function renderAside(currentRoute: Route): string {
         ${renderNav(currentRoute)}
       </nav>
 
-      <div class="pt-6">
-        <a class="btn btn-primary w-full" href="mailto:${EMAIL}">Email me</a>
+      <div class="pt-6 flex items-center gap-3">
+        <a class="btn btn-primary flex-1" href="mailto:${EMAIL}">Email me</a>
+        ${renderThemeToggle()}
       </div>
     </aside>
   `;
@@ -368,22 +468,139 @@ function updateNavState(currentRoute: Route): void {
   });
 }
 
+/* --------------------------- copy email to clipboard ---------------------- */
+
+let copyToastTimer: ReturnType<typeof setTimeout> | undefined;
+
+function showCopyToast(message: string): void {
+  const existing = document.querySelector(".copy-toast");
+  if (existing !== null) {
+    existing.remove();
+  }
+
+  const toast = document.createElement("div");
+  toast.className = "copy-toast";
+  toast.textContent = message;
+  document.body.appendChild(toast);
+
+  requestAnimationFrame(() => {
+    toast.classList.add("is-visible");
+  });
+
+  if (copyToastTimer !== undefined) {
+    clearTimeout(copyToastTimer);
+  }
+  copyToastTimer = setTimeout(() => {
+    toast.classList.remove("is-visible");
+    setTimeout(() => toast.remove(), 300);
+  }, 2200);
+}
+
+function copyEmailToClipboard(): void {
+  navigator.clipboard
+    .writeText(EMAIL)
+    .then(() => showCopyToast("Email copied to clipboard"))
+    .catch(() => showCopyToast("Could not copy — try manually"));
+}
+
+/* ----------------------------- konami easter egg -------------------------- */
+
+const KONAMI_SEQUENCE: string[] = [
+  "ArrowUp",
+  "ArrowUp",
+  "ArrowDown",
+  "ArrowDown",
+  "ArrowLeft",
+  "ArrowRight",
+  "ArrowLeft",
+  "ArrowRight",
+  "b",
+  "a",
+];
+
+let konamiIndex = 0;
+
+function handleKonami(event: KeyboardEvent): void {
+  const expected = KONAMI_SEQUENCE[konamiIndex] ?? "";
+  const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+
+  if (key === expected || key === expected.toLowerCase()) {
+    konamiIndex++;
+    if (konamiIndex === KONAMI_SEQUENCE.length) {
+      konamiIndex = 0;
+      triggerKonami();
+    }
+    return;
+  }
+
+  konamiIndex = key === KONAMI_SEQUENCE[0]?.toLowerCase() ? 1 : 0;
+}
+
+function triggerKonami(): void {
+  const overlay = document.createElement("div");
+  overlay.className = "konami-overlay";
+
+  const colors: string[] = [
+    "var(--color-accent)",
+    "var(--color-foreground)",
+    "var(--color-muted)",
+  ];
+
+  for (let i = 0; i < 80; i++) {
+    const piece = document.createElement("div");
+    piece.className = "konami-confetti";
+    piece.style.left = `${Math.random() * 100}%`;
+    piece.style.background = colors[i % colors.length] ?? colors[0] ?? "";
+    piece.style.animationDuration = `${2 + Math.random() * 2}s`;
+    piece.style.animationDelay = `${Math.random() * 0.6}s`;
+    overlay.appendChild(piece);
+  }
+
+  document.body.appendChild(overlay);
+  setTimeout(() => overlay.remove(), 5000);
+}
+
+/* --------------------------- console greeting ----------------------------- */
+
+function printConsoleGreeting(): void {
+  const accent = "#1588b2";
+  const muted = "#29564e";
+  console.log(
+    "%cHey there, curious developer! 👋",
+    `font-size: 16px; font-weight: bold; color: ${accent};`,
+  );
+  console.log(
+    "%cIf you're reading this, you know your way around. Try the Konami code ↑↑↓↓←→←→ B A",
+    `font-size: 13px; color: ${muted};`,
+  );
+}
+
 function startApp(root: HTMLElement): void {
   const render = (): void => {
     const route = routeFromPath(window.location.pathname);
 
-    document.title =
-      route.page === "about"
-        ? "Kacper Ficek — Portfolio"
-        : `${route.label} — Kacper Ficek`;
+    if (route.page === "not-found") {
+      document.title = "404 — Kacper Ficek";
+    } else if (route.page === "about") {
+      document.title = "Kacper Ficek — Portfolio";
+    } else {
+      document.title = `${route.label} — Kacper Ficek`;
+    }
 
     const mainContent = document.getElementById("main-content");
     if (mainContent === null) {
       root.innerHTML = renderApp(route);
+      const freshMain = document.getElementById("main-content");
+      if (freshMain !== null) {
+        freshMain.classList.add("page-enter");
+      }
       return;
     }
 
     mainContent.innerHTML = route.render();
+    mainContent.classList.remove("page-enter");
+    void mainContent.offsetWidth;
+    mainContent.classList.add("page-enter");
     updateNavState(route);
   };
 
@@ -402,6 +619,20 @@ function startApp(root: HTMLElement): void {
     const target = event.target;
 
     if (!(target instanceof Element)) {
+      return;
+    }
+
+    const themeButton = target.closest<HTMLElement>("[data-theme-toggle]");
+    if (themeButton !== null) {
+      event.preventDefault();
+      toggleTheme();
+      return;
+    }
+
+    const copyButton = target.closest<HTMLElement>("[data-copy-email]");
+    if (copyButton !== null) {
+      event.preventDefault();
+      copyEmailToClipboard();
       return;
     }
 
@@ -427,6 +658,8 @@ function startApp(root: HTMLElement): void {
     window.scrollTo({ top: 0 });
   });
 
+  window.addEventListener("keydown", handleKonami);
+
   window.addEventListener("popstate", () => {
     render();
     window.scrollTo({ top: 0 });
@@ -440,3 +673,4 @@ if (app === null) {
   throw new Error("App root element not found");
 }
 startApp(app);
+printConsoleGreeting();

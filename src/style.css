@@ -41,8 +41,17 @@
   --color-accent-foreground: #dfdfc1;
 }
 
+:root[data-theme="dark"] {
+  --color-background: #091c1e;
+  --color-foreground: #f6fff2;
+  --color-muted: #978e81;
+  --color-border: #7d665b;
+  --color-accent: #f6833b;
+  --color-accent-foreground: #0d1b1d;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
     --color-background: #091c1e;
     --color-foreground: #f6fff2;
     --color-muted: #978e81;
@@ -56,8 +65,12 @@
   color-scheme: light;
 }
 
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
     color-scheme: dark;
   }
 }
@@ -216,4 +229,214 @@ a {
 .link:hover {
   color: var(--color-foreground);
   text-decoration-color: var(--color-muted);
+}
+
+/* --------------------------- page transitions ----------------------------- */
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-enter {
+  animation: page-enter 320ms ease-out;
+}
+
+/* --------------------------- theme toggle --------------------------------- */
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease,
+    transform 80ms ease;
+}
+
+.theme-toggle:hover {
+  background: color-mix(in oklab, var(--color-foreground) 6%, transparent);
+  color: var(--color-foreground);
+}
+
+.theme-toggle:active {
+  transform: translateY(1px);
+}
+
+.theme-toggle__icon {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+/* Show moon in light mode, sun in dark mode */
+:root[data-theme="light"] .theme-toggle__moon,
+:root[data-theme="dark"] .theme-toggle__sun {
+  display: block;
+}
+
+:root[data-theme="light"] .theme-toggle__sun,
+:root[data-theme="dark"] .theme-toggle__moon {
+  display: none;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .theme-toggle__moon {
+    display: block;
+  }
+  :root:not([data-theme]) .theme-toggle__sun {
+    display: none;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .theme-toggle__sun {
+    display: block;
+  }
+  :root:not([data-theme]) .theme-toggle__moon {
+    display: none;
+  }
+}
+
+/* ------------------------------ 404 page ---------------------------------- */
+
+.not-found {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding-top: 3rem;
+  padding-bottom: 3rem;
+}
+
+.not-found__code {
+  font-family: var(--font-serif);
+  font-size: clamp(5rem, 20vw, 10rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: var(--color-accent);
+  opacity: 0.12;
+  animation: float 3.5s ease-in-out infinite;
+}
+
+.not-found__message {
+  margin-top: 0.75rem;
+  margin-bottom: 2rem;
+  font-size: 1.05rem;
+  line-height: 1.55;
+  color: var(--color-muted);
+  max-width: 28rem;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
+}
+
+/* --------------------------- copy-email button ---------------------------- */
+
+.copy-email {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--color-muted);
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+
+.copy-email:hover {
+  color: var(--color-foreground);
+}
+
+.copy-email__icon {
+  width: 0.9rem;
+  height: 0.9rem;
+  opacity: 0.6;
+  transition: opacity 160ms ease;
+}
+
+.copy-email:hover .copy-email__icon {
+  opacity: 1;
+}
+
+/* ------------------------------ copy toast -------------------------------- */
+
+.copy-toast {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  background: var(--color-foreground);
+  color: var(--color-background);
+  padding: 0.6rem 1.2rem;
+  border-radius: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  z-index: 9000;
+  opacity: 0;
+  transform: translateX(-50%) translateY(120%);
+  transition:
+    transform 260ms ease,
+    opacity 260ms ease;
+}
+
+.copy-toast.is-visible {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+
+/* --------------------------- konami easter egg ---------------------------- */
+
+.konami-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.konami-confetti {
+  position: absolute;
+  top: -16px;
+  width: 8px;
+  height: 14px;
+  border-radius: 1px;
+  animation: confetti-fall linear forwards;
+}
+
+@keyframes confetti-fall {
+  to {
+    transform: translateY(110vh) rotate(720deg);
+  }
+}
+
+/* -------------------------- reduced motion -------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

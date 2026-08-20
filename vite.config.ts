@@ -3,6 +3,9 @@ import { defineConfig } from "vite-plus";
 
 export default defineConfig({
   plugins: [tailwindcss()],
+  server: {
+    allowedHosts: true,
+  },
   staged: {
     "*": "vp check --fix",
   },
