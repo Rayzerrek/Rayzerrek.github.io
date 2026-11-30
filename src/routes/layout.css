@@ -10,6 +10,7 @@
 	--tile: #eeeef0;
 	--hover: #f0f0ef;
 	--accent: #33449b;
+	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -132,5 +133,53 @@ h1 {
 	.row-link:hover {
 		background: var(--hover);
 		color: var(--ink);
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	/* Cross-document transitions keep navigation working without client JS. */
+	@view-transition {
+		navigation: auto;
+	}
+
+	#main-content {
+		view-transition-name: page-content;
+	}
+
+	/* Swap the page chrome immediately and don't interpolate content dimensions. */
+	::view-transition-group(root),
+	::view-transition-group(page-content),
+	::view-transition-new(root) {
+		animation: none;
+	}
+
+	::view-transition-old(root),
+	::view-transition-old(page-content) {
+		display: none;
+	}
+
+	::view-transition-new(page-content) {
+		animation: page-fade-in 180ms var(--ease-out) both;
+		mix-blend-mode: normal;
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.row-link .row-arrow {
+			transition: transform 140ms var(--ease-out);
+		}
+
+		.row-link:hover .row-arrow {
+			transform: translate(2px, -2px);
+		}
+	}
+}
+
+@keyframes page-fade-in {
+	from {
+		opacity: 0.65;
+	}
+
+	to {
+		opacity: 1;
 	}
 }
