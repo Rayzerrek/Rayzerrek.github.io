@@ -115,6 +115,10 @@ h1 {
 	color: var(--muted);
 }
 
+.row-link {
+	padding-inline-end: 0.75rem;
+}
+
 .row-link:active {
 	background: var(--hover);
 	color: var(--ink);
